@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 Maricelly</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #0a0a0a;
+            font-family: 'Outfit', sans-serif;
+            overflow: hidden;
+            cursor: crosshair;
+        }
+
+        /* Gradiente de fondo animado */
+        .bg-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 20%, rgba(255, 107, 107, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 80% 80%, rgba(78, 205, 196, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(107, 107, 255, 0.1) 0%, transparent 50%);
+            animation: gradientShift 10s ease-in-out infinite alternate;
+        }
+
+        @keyframes gradientShift {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(30deg); }
+        }
+
+        /* Grid de fondo */
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+        }
+
+        /* Header moderno */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 30px;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .brand {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .title-emoji {
+            font-size: 1.5rem;
+        }
+
+        .subtitle {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.5);
+            font-weight: 400;
+        }
+
+        .score-box {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            padding: 12px 24px;
+            border-radius: 50px;
+            border: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .score-label {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.5);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .score-dots {
+            display: flex;
+            gap: 8px;
+        }
+
+        .score-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .score-dot.popped {
+            background: #4ecdc4;
+            box-shadow: 0 0 15px #4ecdc4;
+            transform: scale(1.2);
+        }
+
+        /* Área de globos */
+        .game-area {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 50;
+        }
+
+        /* Globos modernos */
+        .balloon {
+            position: absolute;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .balloon:hover {
+            transform: scale(1.12) !important;
+        }
+
+        .balloon:hover .balloon-body {
+            box-shadow: 0 0 40px var(--color);
+        }
+
+        .balloon-body {
+            width: 85px;
+            height: 100px;
+            border-radius: 50%;
+            background: var(--gradient);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 
+                0 20px 40px rgba(0,0,0,0.3),
+                0 0 20px var(--color-alpha),
+                inset 0 -20px 40px rgba(0,0,0,0.2);
+            transition: box-shadow 0.3s ease;
+        }
+
+        .balloon-body::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 18px;
+            width: 25px;
+            height: 30px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.5) 0%, transparent 100%);
+            border-radius: 50%;
+        }
+
+        .balloon-body::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 14px solid var(--color);
+            filter: brightness(0.7);
+        }
+
+        .balloon-text {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .balloon:hover .balloon-text {
+            opacity: 1;
+        }
+
+        .balloon-string {
+            position: absolute;
+            bottom: -60px;
+            left: 50%;
+            width: 2px;
+            height: 50px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.4), transparent);
+            transform: translateX(-50%);
+        }
+
+        /* Colores vibrantes modernos */
+        .balloon-coral {
+            --color: #ff6b6b;
+            --color-alpha: rgba(255, 107, 107, 0.4);
+            --gradient: linear-gradient(135deg, #ff6b6b 0%, #ff8e8e 50%, #ff6b6b 100%);
+        }
+        .balloon-mint {
+            --color: #4ecdc4;
+            --color-alpha: rgba(78, 205, 196, 0.4);
+            --gradient: linear-gradient(135deg, #4ecdc4 0%, #7eddd6 50%, #4ecdc4 100%);
+        }
+        .balloon-purple {
+            --color: #a855f7;
+            --color-alpha: rgba(168, 85, 247, 0.4);
+            --gradient: linear-gradient(135deg, #a855f7 0%, #c084fc 50%, #a855f7 100%);
+        }
+        .balloon-yellow {
+            --color: #fbbf24;
+            --color-alpha: rgba(251, 191, 36, 0.4);
+            --gradient: linear-gradient(135deg, #fbbf24 0%, #fcd34d 50%, #fbbf24 100%);
+        }
+        .balloon-blue {
+            --color: #3b82f6;
+            --color-alpha: rgba(59, 130, 246, 0.4);
+            --gradient: linear-gradient(135deg, #3b82f6 0%, #60a5fa 50%, #3b82f6 100%);
+        }
+
+        /* Pop explosion */
+        .pop-explosion {
+            position: fixed;
+            pointer-events: none;
+            z-index: 200;
+        }
+
+        .pop-ring {
+            position: absolute;
+            border: 3px solid var(--color);
+            border-radius: 50%;
+            animation: ringPop 0.5s ease-out forwards;
+        }
+
+        @keyframes ringPop {
+            0% { width: 0; height: 0; opacity: 1; }
+            100% { width: 150px; height: 150px; opacity: 0; }
+        }
+
+        .pop-piece {
+            position: absolute;
+            border-radius: 3px;
+            animation: pieceFly 0.6s ease-out forwards;
+        }
+
+        @keyframes pieceFly {
+            0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+            100% { transform: translate(var(--x), var(--y)) rotate(360deg) scale(0); opacity: 0; }
+        }
+
+        /* Palabra revelada */
+        .word-reveal {
+            position: fixed;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 3rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 0 30px var(--color);
+            animation: wordPop 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            z-index: 300;
+            pointer-events: none;
+        }
+
+        @keyframes wordPop {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+            50% { transform: translate(-50%, -50%) scale(1.3); opacity: 1; }
+            100% { transform: translate(-50%, -150%) scale(1); opacity: 0; }
+        }
+
+        /* Panel de palabras moderno */
+        .words-panel {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 20px 35px;
+            z-index: 100;
+            text-align: center;
+            min-width: 320px;
+        }
+
+        .panel-title {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.4);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .words-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            min-height: 36px;
+        }
+
+        .word-chip {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 10px;
+            animation: chipIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .word-chip:nth-child(1) { background: linear-gradient(135deg, #ff6b6b, #ff8e8e); }
+        .word-chip:nth-child(2) { background: linear-gradient(135deg, #4ecdc4, #7eddd6); }
+        .word-chip:nth-child(3) { background: linear-gradient(135deg, #a855f7, #c084fc); }
+        .word-chip:nth-child(4) { background: linear-gradient(135deg, #fbbf24, #fcd34d); }
+        .word-chip:nth-child(5) { background: linear-gradient(135deg, #3b82f6, #60a5fa); }
+
+        @keyframes chipIn {
+            0% { transform: scale(0) translateY(20px); }
+            100% { transform: scale(1) translateY(0); }
+        }
+
+        /* Final screen */
+        .final-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0a0a0a;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 500;
+        }
+
+        .final-screen.show {
+            display: flex;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .final-card {
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            animation: cardSlide 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.2s both;
+        }
+
+        @keyframes cardSlide {
+            0% { transform: translateY(50px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        .final-emoji {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            animation: bounce 1s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .final-name {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ff6b6b, #4ecdc4, #a855f7);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientText 3s linear infinite;
+            margin-bottom: 10px;
+        }
+
+        @keyframes gradientText {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+
+        .final-message {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 35px;
+        }
+
+        .verse-box {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .verse-quote {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            font-size: 3rem;
+            color: rgba(78, 205, 196, 0.3);
+            font-family: Georgia, serif;
+        }
+
+        .verse-text {
+            font-size: 1.05rem;
+            color: rgba(255,255,255,0.85);
+            line-height: 1.9;
+            font-style: italic;
+        }
+
+        .verse-ref {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.9rem;
+            color: #4ecdc4;
+            margin-top: 15px;
+            font-weight: 600;
+        }
+
+        .final-signature {
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.5);
+        }
+
+        .final-signature span {
+            color: #ff6b6b;
+        }
+
+        /* Confetti */
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 600;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            animation: confettiFall linear forwards;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0.7; }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .header { padding: 20px; flex-direction: column; gap: 15px; }
+            .title { font-size: 1.4rem; }
+            .score-box { width: 100%; justify-content: center; }
+            .balloon-body { width: 70px; height: 82px; }
+            .words-panel { min-width: auto; width: 90%; padding: 15px 20px; bottom: 20px; }
+            .final-name { font-size: 2.5rem; }
+            .final-message { font-size: 1.3rem; }
+            .verse-text { font-size: 0.95rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background -->
+    <div class="bg-gradient"></div>
+    <div class="grid-bg"></div>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="brand">
+            <h1 class="title"><span class="title-emoji">🎯</span> Hey Maricelly!</h1>
+            <p class="subtitle">Revienta los globos para ver tu mensaje</p>
+        </div>
+        <div class="score-box">
+            <span class="score-label">Progreso</span>
+            <div class="score-dots" id="scoreDots">
+                <div class="score-dot"></div>
+                <div class="score-dot"></div>
+                <div class="score-dot"></div>
+                <div class="score-dot"></div>
+                <div class="score-dot"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game area -->
+    <div class="game-area" id="gameArea"></div>
+
+    <!-- Words panel -->
+    <div class="words-panel">
+        <div class="panel-title">Tu mensaje</div>
+        <div class="words-container" id="wordsContainer"></div>
+    </div>
+
+    <!-- Final screen -->
+    <div class="final-screen" id="finalScreen">
+        <div class="confetti-container" id="confetti"></div>
+        <div class="final-card">
+            <div class="final-emoji">🙌✨</div>
+            <h1 class="final-name">Maricelly</h1>
+            <p class="final-message">¡Dios te bendiga siempre amig@!</p>
+            
+            <div class="verse-box">
+                <span class="verse-quote">"</span>
+                <p class="verse-text">
+                    Ya no los llamo siervos, porque el siervo no sabe lo que hace su señor; los he llamado amigos, porque todo lo que oí de mi Padre se los he dado a conocer.
+                </p>
+                <p class="verse-ref">— Juan 15:15</p>
+            </div>
+            
+            <p class="final-signature">Tu Amig@ Secret@ <span>♥</span></p>
+        </div>
+    </div>
+
+    <script>
+        const balloons = [
+            { word: 'Dios', color: 'coral' },
+            { word: 'te', color: 'mint' },
+            { word: 'bendiga', color: 'purple' },
+            { word: 'siempre', color: 'yellow' },
+            { word: 'amig@', color: 'blue' }
+        ];
+
+        const colorValues = {
+            coral: '#ff6b6b',
+            mint: '#4ecdc4',
+            purple: '#a855f7',
+            yellow: '#fbbf24',
+            blue: '#3b82f6'
+        };
+
+        let popped = 0;
+        let words = [];
+        const gameArea = document.getElementById('gameArea');
+
+        // Posiciones de los globos
+        const positions = [
+            { x: 12, y: 28 },
+            { x: 72, y: 24 },
+            { x: 42, y: 42 },
+            { x: 22, y: 58 },
+            { x: 62, y: 62 }
+        ];
+
+        // Crear globos
+        balloons.forEach((b, i) => {
+            const balloon = document.createElement('div');
+            balloon.className = `balloon balloon-${b.color}`;
+            balloon.style.left = positions[i].x + '%';
+            balloon.style.top = positions[i].y + '%';
+            
+            // Animación flotante
+            const duration = 2.5 + Math.random() * 1.5;
+            const delay = Math.random() * 2;
+            balloon.style.animation = `float${i} ${duration}s ease-in-out ${delay}s infinite`;
+
+            balloon.innerHTML = `
+                <div class="balloon-body">
+                    <span class="balloon-text">Pop!</span>
+                </div>
+                <div class="balloon-string"></div>
+            `;
+
+            // Evento click
+            balloon.onclick = () => pop(balloon, b, i);
+            gameArea.appendChild(balloon);
+
+            // Keyframes
+            const style = document.createElement('style');
+            const yMove = 15 + Math.random() * 10;
+            const rot = 2 + Math.random() * 2;
+            style.textContent = `
+                @keyframes float${i} {
+                    0%, 100% { transform: translateY(0) rotate(-${rot}deg); }
+                    50% { transform: translateY(-${yMove}px) rotate(${rot}deg); }
+                }
+            `;
+            document.head.appendChild(style);
+        });
+
+        function pop(el, data, index) {
+            const rect = el.getBoundingClientRect();
+            const x = rect.left + rect.width / 2;
+            const y = rect.top + rect.height / 2;
+
+            // Explosión
+            explode(x, y, data.color);
+
+            // Ocultar
+            el.style.transform = 'scale(1.3)';
+            el.style.opacity = '0';
+            el.style.transition = 'all 0.1s ease';
+            setTimeout(() => el.remove(), 100);
+
+            // Palabra
+            showWord(x, y, data.word, colorValues[data.color]);
+
+            // Actualizar
+            setTimeout(() => {
+                words.push(data.word);
+                updateWords();
+                document.querySelectorAll('.score-dot')[index].classList.add('popped');
+                popped++;
+
+                if (popped === 5) {
+                    setTimeout(showFinal, 600);
+                }
+            }, 200);
+        }
+
+        function explode(x, y, color) {
+            const container = document.createElement('div');
+            container.className = 'pop-explosion';
+            container.style.left = x + 'px';
+            container.style.top = y + 'px';
+
+            // Ring
+            const ring = document.createElement('div');
+            ring.className = 'pop-ring';
+            ring.style.cssText = `--color: ${colorValues[color]}; left: -75px; top: -75px;`;
+            container.appendChild(ring);
+
+            // Pieces
+            for (let i = 0; i < 12; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'pop-piece';
+                const angle = (i / 12) * Math.PI * 2;
+                const dist = 50 + Math.random() * 50;
+                piece.style.cssText = `
+                    width: ${6 + Math.random() * 8}px;
+                    height: ${6 + Math.random() * 8}px;
+                    background: ${colorValues[color]};
+                    --x: ${Math.cos(angle) * dist}px;
+                    --y: ${Math.sin(angle) * dist}px;
+                `;
+                container.appendChild(piece);
+            }
+
+            document.body.appendChild(container);
+            setTimeout(() => container.remove(), 600);
+        }
+
+        function showWord(x, y, word, color) {
+            const el = document.createElement('div');
+            el.className = 'word-reveal';
+            el.textContent = word;
+            el.style.cssText = `left: ${x}px; top: ${y}px; --color: ${color};`;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 800);
+        }
+
+        function updateWords() {
+            document.getElementById('wordsContainer').innerHTML = 
+                words.map(w => `<span class="word-chip">${w}</span>`).join('');
+        }
+
+        function showFinal() {
+            document.getElementById('finalScreen').classList.add('show');
+            launchConfetti();
+        }
+
+        function launchConfetti() {
+            const container = document.getElementById('confetti');
+            const colors = ['#ff6b6b', '#4ecdc4', '#a855f7', '#fbbf24', '#3b82f6'];
+
+            for (let i = 0; i < 60; i++) {
+                setTimeout(() => {
+                    const c = document.createElement('div');
+                    c.className = 'confetti';
+                    c.style.cssText = `
+                        left: ${Math.random() * 100}%;
+                        background: ${colors[Math.floor(Math.random() * colors.length)]};
+                        animation-duration: ${2 + Math.random() * 2}s;
+                        border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+                    `;
+                    container.appendChild(c);
+                    setTimeout(() => c.remove(), 4000);
+                }, i * 40);
+            }
+        }
+    </script>
+</body>
+</html>
